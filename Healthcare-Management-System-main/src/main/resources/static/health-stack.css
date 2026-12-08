@@ -59,7 +59,18 @@ header p {
 
 .nav-links,
 nav {
+    display: flex;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+.nav-links a,
+nav a,
+.environment-tag {
+    flex: 0 0 auto;
+    white-space: nowrap;
 }
 
 .nav-links a,
@@ -240,6 +251,18 @@ main {
 .stat strong {
     color: var(--text);
     font-variant-numeric: tabular-nums;
+}
+
+.database-status-value {
+    font-size: 19px !important;
+}
+
+.database-status-value.is-online {
+    color: #17684d !important;
+}
+
+.database-status-value.is-error {
+    color: var(--danger) !important;
 }
 
 .stat-note {
@@ -447,6 +470,20 @@ tbody tr:hover {
     .demo-notice strong {
         display: block;
         margin-bottom: 3px;
+    }
+}
+
+@media (max-width: 900px) {
+    .topbar,
+    header {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .nav-links,
+    header nav {
+        width: 100%;
+        justify-content: flex-start;
     }
 }
 
