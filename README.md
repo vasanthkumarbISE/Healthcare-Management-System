@@ -1,6 +1,15 @@
-🏥 Healthcare Management System
+# 🏥 Healthcare Management System
 
-Project Overview
+## 🚀 Live Demo
+
+Try the deployed application:
+
+- [Patient Dashboard](https://healthcare-management-system-lm2i.onrender.com/)
+- [Appointments Dashboard](https://healthcare-management-system-lm2i.onrender.com/appointments.html)
+
+> This demo uses temporary storage. Records may reset after a restart. Use fictional patient details only.
+
+## Project Overview
 
 The Healthcare Management System is a web-based application developed using Java Spring Boot and MySQL to simplify and streamline healthcare operations. It provides an organized platform for managing patient information, medical records, appointments, staff details, and billing activities.
 
