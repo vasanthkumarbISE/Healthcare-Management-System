@@ -203,6 +203,17 @@ button:disabled { opacity: .6; cursor: wait; }
     margin-top: 18px;
 }
 
+.appointment-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(170px, 0.8fr);
+    gap: 10px;
+}
+
+.appointment-tools input,
+.appointment-tools select {
+    margin: 0;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -259,6 +270,7 @@ footer {
     main { padding: 0 14px; margin-top: 24px; }
     .welcome h2 { font-size: 23px; }
     .row { grid-template-columns: 1fr; gap: 0; }
+    .appointment-tools { grid-template-columns: 1fr; }
 }
 </style>
 <link rel="stylesheet" href="/health-stack.css">
@@ -352,14 +364,21 @@ footer {
 
         <div class="panel">
             <h2>Appointment Records</h2>
-            <p>View and search scheduled appointments.</p>
+            <p>Search records or filter by appointment date.</p>
 
-            <input
-                id="search"
-                type="search"
-                placeholder="Search patient or doctor..."
-                aria-label="Search appointments"
-            >
+            <div class="appointment-tools">
+                <input
+                    id="search"
+                    type="search"
+                    placeholder="Search patient or doctor..."
+                    aria-label="Search appointments"
+                >
+                <select id="appointmentDateFilter" aria-label="Filter appointments by date">
+                    <option value="all">All appointments</option>
+                    <option value="upcoming">Upcoming</option>
+                    <option value="past">Past appointments</option>
+                </select>
+            </div>
 
             <div id="apptsContainer" class="table-wrap">
                 <div class="empty">Loading appointments...</div>
@@ -515,6 +534,8 @@ function renderAppointments() {
     const query = document.getElementById("search").value
         .trim()
         .toLowerCase();
+    const dateFilter = document.getElementById("appointmentDateFilter").value;
+    const now = Date.now();
 
     const filtered = allAppointments.filter(appointment => {
         const searchableValues = [
@@ -524,9 +545,20 @@ function renderAppointments() {
             appointment.status
         ];
 
-        return searchableValues.some(value =>
+        const matchesSearch = searchableValues.some(value =>
             String(value ?? "").toLowerCase().includes(query)
         );
+        const startTime = new Date(appointment.startTime).getTime();
+        const hasValidStartTime = Number.isFinite(startTime);
+        const isUpcoming = hasValidStartTime && startTime > now
+            && !["cancelled", "canceled", "completed"].includes(
+                String(appointment.status ?? "").toLowerCase()
+            );
+        const matchesDate = dateFilter === "all"
+            || (dateFilter === "upcoming" && isUpcoming)
+            || (dateFilter === "past" && hasValidStartTime && startTime <= now);
+
+        return matchesSearch && matchesDate;
     });
 
     if (filtered.length === 0) {
@@ -534,7 +566,7 @@ function renderAppointments() {
             <div class="empty">
                 ${allAppointments.length === 0
                     ? "No appointments yet. Book your first appointment."
-                    : "No appointments match your search."}
+                    : "No appointments match your search and date filter."}
             </div>`;
         return;
     }
@@ -571,6 +603,8 @@ function renderAppointments() {
 }
 
 document.getElementById("search").addEventListener("input", renderAppointments);
+document.getElementById("appointmentDateFilter")
+    .addEventListener("change", renderAppointments);
 
 appointmentForm.addEventListener("submit", async function (event) {
     event.preventDefault();
