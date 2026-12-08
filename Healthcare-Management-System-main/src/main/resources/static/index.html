@@ -466,6 +466,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="/health-stack.css">
 </head>
 
 <body>
@@ -481,7 +482,7 @@
         <nav class="nav-links">
             <a href="/" class="active">Dashboard</a>
             <a href="/appointments.html">Appointments</a>
-            <a href="/h2-console" target="_blank" rel="noopener">Database</a>
+            <span class="environment-tag">Demo environment</span>
         </nav>
     </header>
 
@@ -491,14 +492,25 @@
                 <h2>Patient Dashboard</h2>
                 <p>Manage patient information from one place.</p>
             </div>
-            <div class="date-label" id="todayDate">📅 Loading date...</div>
+            <div class="dashboard-meta">
+                <span class="system-status" id="databaseStatus" role="status">
+                    <span class="system-status-dot" aria-hidden="true"></span>
+                    <span id="databaseStatusText">Checking database</span>
+                </span>
+                <div class="date-label" id="todayDate">Loading date...</div>
+            </div>
         </section>
+
+        <aside class="demo-notice" role="note">
+            <strong>Demo workspace</strong>
+            <span>Use fictional patient details only. Demo records are temporary and may reset after a restart.</span>
+        </aside>
 
         <section class="stats">
             <div class="stat-card">
                 <div class="stat-top">
                     <span class="stat-label">Total Patients</span>
-                    <span class="stat-icon">👥</span>
+                    <span class="stat-icon" aria-hidden="true">PT</span>
                 </div>
                 <div class="stat-number" id="totalPatients">0</div>
                 <p class="stat-note">All registered patients</p>
@@ -507,26 +519,26 @@
             <div class="stat-card">
                 <div class="stat-top">
                     <span class="stat-label">Today's Registrations</span>
-                    <span class="stat-icon">🩺</span>
+                    <span class="stat-icon" aria-hidden="true">+</span>
                 </div>
                 <div class="stat-number" id="todayPatients">0</div>
-                <p class="stat-note">Patients added today</p>
+                <p class="stat-note">Registration dates are not tracked yet</p>
             </div>
 
             <div class="stat-card">
                 <div class="stat-top">
                     <span class="stat-label">Patient Records</span>
-                    <span class="stat-icon">📋</span>
+                    <span class="stat-icon" aria-hidden="true">ID</span>
                 </div>
                 <div class="stat-number" id="recordCount">0</div>
-                <p class="stat-note">Records currently displayed</p>
+                <p class="stat-note">Patients matching your search</p>
             </div>
         </section>
 
         <section class="main-grid">
             <div class="panel" id="patientFormPanel">
                 <div class="panel-header">
-                    <h3 id="formTitle">➕ Register Patient</h3>
+                    <h3 id="formTitle">Register patient</h3>
                     <p id="formSubtitle">Enter the patient's details below.</p>
                 </div>
 
@@ -596,7 +608,7 @@
 
             <div class="panel">
                 <div class="panel-header">
-                    <h3>📋 Patient Records</h3>
+                    <h3>Patient records</h3>
                     <p>View, search, edit, or delete registered patients.</p>
                 </div>
 
@@ -642,7 +654,7 @@
     </main>
 
     <footer class="footer">
-        Health Stack Healthcare Management System · Patient Dashboard
+        Health Stack · Demo environment · Patient Dashboard
     </footer>
 
     <script>
@@ -662,7 +674,7 @@
         const searchInput = document.getElementById("searchInput");
 
         document.getElementById("todayDate").textContent =
-            "📅 " + new Date().toLocaleDateString("en-IN", {
+            "Today · " + new Date().toLocaleDateString("en-IN", {
                 day: "numeric",
                 month: "short",
                 year: "numeric"
@@ -691,6 +703,15 @@
             }
         }
 
+        function setDatabaseStatus(connected) {
+            const status = document.getElementById("databaseStatus");
+            status.className = connected
+                ? "system-status is-online"
+                : "system-status is-error";
+            document.getElementById("databaseStatusText").textContent =
+                connected ? "Database connected" : "Database unavailable";
+        }
+
         function clearMessage(elementId) {
             const element = document.getElementById(elementId);
             element.textContent = "";
@@ -698,20 +719,21 @@
         }
 
         async function readError(response) {
+            const text = await response.text();
+
+            if (!text) {
+                return `Request failed with status ${response.status}.`;
+            }
+
             try {
-                const body = await response.json();
+                const body = JSON.parse(text);
 
                 if (body.message) return body.message;
                 if (body.error) return body.error;
 
-                return JSON.stringify(body);
+                return text;
             } catch {
-                try {
-                    const text = await response.text();
-                    return text || "Request failed. Please try again.";
-                } catch {
-                    return "Request failed. Please try again.";
-                }
+                return text;
             }
         }
 
@@ -733,9 +755,11 @@
                 const data = await response.json();
                 patients = Array.isArray(data) ? data : [];
 
+                setDatabaseStatus(true);
                 updateStatistics();
                 renderPatients();
             } catch (error) {
+                setDatabaseStatus(false);
                 tableBody.innerHTML = `
                     <tr>
                         <td colspan="6">
@@ -926,7 +950,7 @@
             addressInput.value = patient.address || "";
             dobInput.value = patient.dob || "";
 
-            document.getElementById("formTitle").textContent = "✏️ Edit Patient";
+            document.getElementById("formTitle").textContent = "Edit patient";
             document.getElementById("formSubtitle").textContent =
                 "Update the patient's information and save.";
             submitButton.textContent = "Update Patient";
@@ -995,7 +1019,7 @@
             editingPatientId = null;
 
             document.getElementById("formTitle").textContent =
-                "➕ Register Patient";
+                "Register patient";
 
             document.getElementById("formSubtitle").textContent =
                 "Enter the patient's details below.";

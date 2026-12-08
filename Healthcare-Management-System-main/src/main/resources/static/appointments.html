@@ -261,6 +261,7 @@ footer {
     .row { grid-template-columns: 1fr; gap: 0; }
 }
 </style>
+<link rel="stylesheet" href="/health-stack.css">
 </head>
 
 <body>
@@ -276,6 +277,7 @@ footer {
     <nav>
         <a href="/">Patient Dashboard</a>
         <a href="/appointments.html" class="active">Appointments</a>
+        <span class="environment-tag">Demo environment</span>
     </nav>
 </header>
 
@@ -285,19 +287,24 @@ footer {
         <p class="muted">Schedule and manage patient appointments in one place.</p>
     </section>
 
+    <aside class="demo-notice" role="note">
+        <strong>Demo workspace</strong>
+        <span>Use fictional patient details only. Demo records are temporary and may reset after a restart.</span>
+    </aside>
+
     <section class="stats">
         <div class="stat">
-            <span>📅 &nbsp; Total Appointments</span>
+            <span>Total Appointments</span>
             <strong id="totalAppointments">—</strong>
         </div>
 
         <div class="stat">
-            <span>👥 &nbsp; Registered Patients</span>
+            <span>Registered Patients</span>
             <strong id="totalPatients">—</strong>
         </div>
 
         <div class="stat">
-            <span>🛡️ &nbsp; System Status</span>
+            <span>System Status</span>
             <strong style="font-size:22px;color:#0f9f91">Active</strong>
             <span>Appointment management</span>
         </div>
