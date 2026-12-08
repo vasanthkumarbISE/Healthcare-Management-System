@@ -89,6 +89,18 @@ The app will start on **[http://localhost:8080](http://localhost:8080)**
 
 ---
 
+## ☁️ Deploy to Render
+
+This repository includes a Render Blueprint and Dockerfile for deploying the demo:
+
+1. Push the repository to GitHub.
+2. In Render, create a new **Blueprint** and select this repository.
+3. Confirm the `healthcare-management-system` web service and deploy it.
+
+The hosted demo uses an in-memory H2 database. Its records are lost when the service restarts or redeploys. Do not enter real patient or other sensitive health information; this project is not configured for production use.
+
+---
+
 ## 🧪 API Testing (Sample)
 
 ### ➕ Create a Patient

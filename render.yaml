@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: healthcare-management-system
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: Healthcare-Management-System-main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:h2:mem:healthstackdb;DB_CLOSE_DELAY=-1
+      - key: SPRING_H2_CONSOLE_ENABLED
+        value: "false"
