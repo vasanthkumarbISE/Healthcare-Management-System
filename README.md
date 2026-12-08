@@ -18,7 +18,7 @@ The main objective of this project is to improve the efficiency of healthcare ma
 ✨ Key Features
 
 - Patient Management: Register patients and maintain their personal and medical information.
-- Appointment Management: Schedule, update, and manage patient appointments.
+- Appointment Management: Schedule and manage appointments, with filters for upcoming and past visits.
 - Staff Management: Maintain information about doctors, nurses, and healthcare staff.
 - Medical Records: Organize patient medical history and treatment information.
 - Inventory Management: Track medicines, medical equipment, and supplies.
